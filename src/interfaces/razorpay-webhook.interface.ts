@@ -25,10 +25,3 @@ export interface RazorpayWebhookPayload {
     };
     created_at: number;
 }
-
-export interface RazorpayWebhookVerifier {
-    verifyWebhookSignature(
-        rawBody: Buffer,
-        signature: string
-    ): boolean;
-}

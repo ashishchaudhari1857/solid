@@ -1,24 +1,18 @@
 import { Request, Response } from "express";
-import { RazorpayWebhookVerifier } from "../interfaces/razorpay-webhook.interface";
-import { RazorpayWebhookService } from "../services/razorpay-webhook.service";
+import { PaymentGatewayType } from "../enums/payment.enum";
+import { WebhookService } from "../services/webhooks/webhook.service";
 
 export class WebhookController {
-    constructor(
-        private readonly verifier: RazorpayWebhookVerifier,
-        private readonly webhookService: RazorpayWebhookService,
-    ) {}
+    constructor(private readonly webhookService: WebhookService) {}
 
     razorpay = async (req: Request, res: Response): Promise<void> => {
-        const signature = req.get("x-razorpay-signature");
-        // req.body is a Buffer here: the signature is checked against the exact bytes sent.
-        const rawBody: unknown = req.body;
-
-        if (!signature || !Buffer.isBuffer(rawBody) || !this.verifier.verifyWebhookSignature(rawBody, signature)) {
-            res.status(400).json({ errors: ["Invalid webhook signature"] });
+        // The signature is checked against the raw bytes, so the body must be a Buffer.
+        if (!Buffer.isBuffer(req.body)) {
+            res.status(400).json({ errors: ["Expected a JSON body"] });
             return;
         }
 
-        await this.webhookService.handle(JSON.parse(rawBody.toString("utf8")));
+        await this.webhookService.handle(PaymentGatewayType.RAZORPAY, req.body, req.headers);
 
         res.status(200).json({ received: true });
     };

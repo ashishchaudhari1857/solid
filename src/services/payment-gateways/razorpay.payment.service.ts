@@ -4,11 +4,10 @@ import {
   PaymentRequest,
   VerifyPaymentRequest,
 } from "../../interfaces/payment.interface";
-import { RazorpayWebhookVerifier } from "../../interfaces/razorpay-webhook.interface";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { RazorpayWebhook } from "../webhooks/razorpay.webhook";
 import Razorpay from "razorpay";
 
-export class RazorpayPayment implements Payment, RazorpayWebhookVerifier {
+export class RazorpayPayment implements Payment {
   private razorpay: Razorpay;
 
   constructor() {
@@ -37,27 +36,7 @@ export class RazorpayPayment implements Payment, RazorpayWebhookVerifier {
     }
 
 
-  // Razorpay signs "orderId|paymentId" with our key secret.
   async verifyPayment({ gatewayOrderId, paymentId, signature }: VerifyPaymentRequest): Promise<boolean> {
-    return this.isValidSignature(`${gatewayOrderId}|${paymentId}`, signature, process.env.RAZORPAY_KEY_SECRET!);
-  }
-
-  // Webhooks are signed over the raw request body with a separate webhook secret.
-  verifyWebhookSignature(rawBody: Buffer, signature: string): boolean {
-    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-    if (!secret) {
-      throw new Error("RAZORPAY_WEBHOOK_SECRET is not set");
-    }
-
-    return this.isValidSignature(rawBody, signature, secret);
-  }
-
-  // Signs the same data ourselves and compares.
-  private isValidSignature(data: string | Buffer, signature: string, secret: string): boolean {
-    const expected = Buffer.from(createHmac("sha256", secret).update(data).digest("hex"));
-    const received = Buffer.from(signature);
-
-    // timingSafeEqual stops attackers guessing the signature from response times.
-    return expected.length === received.length && timingSafeEqual(expected, received);
+    return RazorpayWebhook.isValidSignature(`${gatewayOrderId}|${paymentId}`, signature, process.env.RAZORPAY_KEY_SECRET!);
   }
 }
