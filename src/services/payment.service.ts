@@ -1,11 +1,25 @@
 import { PaymentProvider, PaymentRequest, PaymentResponse } from "../interfaces/payment.interface";
+import { PaymentGatewayModel } from "../models/payment-gateway.model";
+import { AppError } from "../utils/app.error";
 
-// Business logic for payments. It knows nothing about HTTP.
+// Business logic for payments. It knows nothing about HTTP routes.
 export class PaymentService {
-    constructor(private readonly factory: PaymentProvider) {}
+    constructor(
+        private readonly factory: PaymentProvider,
+        private readonly gatewayModel: typeof PaymentGatewayModel,
+    ) {}
 
-    process(request: PaymentRequest): Promise<PaymentResponse> {
-        const payment = this.factory.get(request.paymentMethod);
-        return payment ? payment.pay(request) : Promise.reject(new Error("Invalid payment method"));
+    async process(request: PaymentRequest): Promise<PaymentResponse> {
+        const config = await this.gatewayModel.findOne({
+            name: request.gateway,
+            isActive: true,
+            supportedMethods: request.method,
+        });
+
+        if (!config) {
+            throw new AppError("Gateway unavailable for this payment method", 400);
+        }
+
+        return this.factory.get(request.gateway).pay(request);
     }
 }

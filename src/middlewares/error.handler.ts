@@ -1,9 +1,15 @@
 import { ErrorRequestHandler } from "express";
+import { AppError } from "../utils/app.error";
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     // If a response has already started, let Express close it.
     if (res.headersSent) {
         next(err);
+        return;
+    }
+
+    if (err instanceof AppError) {
+        res.status(err.status).json({ errors: [err.message] });
         return;
     }
 

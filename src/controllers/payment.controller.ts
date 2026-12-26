@@ -15,9 +15,9 @@ export class PaymentController {
             return;
         }
 
-        const { orderId, customerId, amount, currency, paymentMethod }: PaymentRequest = req.body;
+        const { orderId, customerId, amount, currency, gateway, method }: PaymentRequest = req.body;
 
-        const result = await this.paymentService.process({ orderId, customerId, amount, currency, paymentMethod });
+        const result = await this.paymentService.process({ orderId, customerId, amount, currency, gateway, method });
 
         res.status(result.success ? 200 : 402).json(result);
     };

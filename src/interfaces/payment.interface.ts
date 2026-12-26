@@ -2,20 +2,29 @@ export enum Currency {
     INR = "INR",
 }
 
+// The company that processes the payment
+export enum PaymentGatewayType {
+    RAZORPAY = "RAZORPAY",
+    CASH = "CASH",
+}
+
+// How the customer pays
 export enum PaymentMethod {
     UPI = "UPI",
     CARD = "CARD",
-    CASH = "CASH"
+    NETBANKING = "NETBANKING",
+    WALLET = "WALLET",
+    CASH = "CASH",
 }
 
 export interface PaymentRequest {
     orderId: string;
     customerId: string;
-    amount: number;
+    amount: number; // in paise: 50000 = ₹500
     currency: Currency;
-    paymentMethod: PaymentMethod;
+    gateway: PaymentGatewayType;
+    method: PaymentMethod;
 }
-
 
 export interface PaymentResponse {
     success: boolean;
@@ -24,13 +33,12 @@ export interface PaymentResponse {
     data?: PaymentRequest;
 }
 
-
-// Contract for the payment service
+// Every gateway class follows this contract.
 export interface Payment {
     pay(request: PaymentRequest): Promise<PaymentResponse>;
 }
 
-// Anything that can give back the handler for a payment method
+// Anything that can give back the handler for a gateway
 export interface PaymentProvider {
-    get(method: PaymentMethod): Payment;
+    get(gateway: PaymentGatewayType): Payment;
 }

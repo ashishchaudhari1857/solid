@@ -1,4 +1,4 @@
-import { Currency, PaymentMethod } from "../interfaces/payment.interface";
+import { Currency, PaymentGatewayType, PaymentMethod } from "../interfaces/payment.interface";
 import { isEnumValue, isNonEmptyString, isObject, isPositiveInteger } from "../utils/validation.utils";
 
 export class PaymentValidator {
@@ -22,8 +22,12 @@ export class PaymentValidator {
         if (!isEnumValue(Currency, body.currency)) {
             errors.push(`currency must be one of: ${Object.values(Currency).join(", ")}`);
         }
-        if (!isEnumValue(PaymentMethod, body.paymentMethod)) {
-            errors.push(`paymentMethod must be one of: ${Object.values(PaymentMethod).join(", ")}`);
+
+        if (!isEnumValue(PaymentGatewayType, body.gateway)) {
+            errors.push(`gateway must be one of: ${Object.values(PaymentGatewayType).join(", ")}`);
+        }
+        if (!isEnumValue(PaymentMethod, body.method)) {
+            errors.push(`method must be one of: ${Object.values(PaymentMethod).join(", ")}`);
         }
 
         return errors;

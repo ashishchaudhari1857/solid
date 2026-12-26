@@ -1,18 +1,14 @@
-import { Payment, PaymentMethod, PaymentProvider } from "../interfaces/payment.interface";
-import { CardPayment, CashPayment, UpiPayment } from "./payment-methods";
+import { Payment, PaymentGatewayType, PaymentProvider } from "../interfaces/payment.interface";
+import { CashPayment, RazorpayPayment } from "./payment-gateways";
 
-// To support a new payment method, add one line here.
-// Example: [PaymentMethod.NEW_METHOD]: new NewPayment(),
-
-const paymentRegistry: Record<PaymentMethod, Payment> = {
-    [PaymentMethod.CASH]: new CashPayment(),
-    [PaymentMethod.UPI]: new UpiPayment(),
-    [PaymentMethod.CARD]: new CardPayment(),
+// To support a new gateway, add one line here.
+const gatewayRegistry: Record<PaymentGatewayType, Payment> = {
+    [PaymentGatewayType.RAZORPAY]: new RazorpayPayment(),
+    [PaymentGatewayType.CASH]: new CashPayment(),
 };
 
 export class PaymentFactory implements PaymentProvider {
-    
-    get(method: PaymentMethod): Payment {
-        return paymentRegistry[method];
+    get(gateway: PaymentGatewayType): Payment {
+        return gatewayRegistry[gateway];
     }
 }
