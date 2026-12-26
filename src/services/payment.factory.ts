@@ -1,4 +1,5 @@
-import { Payment, PaymentGatewayType, PaymentProvider } from "../interfaces/payment.interface";
+import { PaymentGatewayType } from "../enums/payment.enum";
+import { Payment, PaymentProvider } from "../interfaces/payment.interface";
 import { CashPayment, RazorpayPayment } from "./payment-gateways";
 
 // To support a new gateway, add one line here.

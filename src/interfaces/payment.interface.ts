@@ -1,41 +1,35 @@
-export enum Currency {
-    INR = "INR",
-}
-
-// The company that processes the payment
-export enum PaymentGatewayType {
-    RAZORPAY = "RAZORPAY",
-    CASH = "CASH",
-}
-
-// How the customer pays
-export enum PaymentMethod {
-    UPI = "UPI",
-    CARD = "CARD",
-    NETBANKING = "NETBANKING",
-    WALLET = "WALLET",
-    CASH = "CASH",
-}
+import { Currency, PaymentGatewayType, PaymentMethod } from "../enums/payment.enum";
 
 export interface PaymentRequest {
     orderId: string;
     customerId: string;
-    amount: number; // in paise: 50000 = ₹500
+    amount: number; // Amount in paise
     currency: Currency;
     gateway: PaymentGatewayType;
     method: PaymentMethod;
 }
 
-export interface PaymentResponse {
-    success: boolean;
-    transactionId?: string;
-    error?: string;
-    data?: PaymentRequest;
+export interface CreatePaymentOrderResponse {
+    gatewayOrderId: string;
+    amount: number;
+    currency: Currency;
 }
 
-// Every gateway class follows this contract.
+export interface VerifyPaymentRequest {
+    gatewayOrderId: string;
+    paymentId: string;
+    signature: string;
+}
+
+// Contract followed by every payment gateway.
 export interface Payment {
-    pay(request: PaymentRequest): Promise<PaymentResponse>;
+    createOrder(
+        request: PaymentRequest
+    ): Promise<CreatePaymentOrderResponse>;
+
+    verifyPayment(
+        request: VerifyPaymentRequest
+    ): Promise<boolean>;
 }
 
 // Anything that can give back the handler for a gateway

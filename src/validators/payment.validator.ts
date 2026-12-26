@@ -1,4 +1,4 @@
-import { Currency, PaymentGatewayType, PaymentMethod } from "../interfaces/payment.interface";
+import { Currency, PaymentGatewayType, PaymentMethod } from "../enums/payment.enum";
 import { isEnumValue, isNonEmptyString, isObject, isPositiveInteger } from "../utils/validation.utils";
 
 export class PaymentValidator {

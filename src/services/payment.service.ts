@@ -1,4 +1,4 @@
-import { PaymentProvider, PaymentRequest, PaymentResponse } from "../interfaces/payment.interface";
+import { CreatePaymentOrderResponse, PaymentProvider, PaymentRequest } from "../interfaces/payment.interface";
 import { PaymentGatewayModel } from "../models/payment-gateway.model";
 import { AppError } from "../utils/app.error";
 
@@ -9,7 +9,7 @@ export class PaymentService {
         private readonly gatewayModel: typeof PaymentGatewayModel,
     ) {}
 
-    async process(request: PaymentRequest): Promise<PaymentResponse> {
+    async process(request: PaymentRequest): Promise<CreatePaymentOrderResponse> {
         const config = await this.gatewayModel.findOne({
             name: request.gateway,
             isActive: true,
@@ -20,6 +20,6 @@ export class PaymentService {
             throw new AppError("Gateway unavailable for this payment method", 400);
         }
 
-        return this.factory.get(request.gateway).pay(request);
+        return this.factory.get(request.gateway).createOrder(request);
     }
 }

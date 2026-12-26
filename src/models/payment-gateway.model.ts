@@ -1,4 +1,4 @@
-import { PaymentGatewayType, PaymentMethod } from "../interfaces/payment.interface";
+import { PaymentGatewayType, PaymentMethod } from "../enums/payment.enum";
 
 export interface PaymentGatewayConfig {
     name: PaymentGatewayType;
