@@ -1,4 +1,4 @@
-import { Currency, PaymentGatewayType, PaymentMethod } from "../enums/payment.enum";
+import { Currency, PaymentGatewayType, PaymentStatus } from "../enums/payment.enum";
 
 export interface PaymentRequest {
     orderId: string;
@@ -6,7 +6,6 @@ export interface PaymentRequest {
     amount: number; // Amount in paise
     currency: Currency;
     gateway: PaymentGatewayType;
-    method: PaymentMethod;
 }
 
 export interface CreatePaymentOrderResponse {
@@ -35,4 +34,21 @@ export interface Payment {
 // Anything that can give back the handler for a gateway
 export interface PaymentProvider {
     get(gateway: PaymentGatewayType): Payment;
+}
+
+// A payment as we store it
+export interface PaymentRecord {
+    orderId: string;
+    customerId: string;
+    gatewayOrderId: string;
+    amount: number;
+    currency: Currency;
+    gateway: PaymentGatewayType;
+    status: PaymentStatus;
+}
+
+export interface PaymentRepository {
+    create(payment: PaymentRecord): Promise<PaymentRecord>;
+    findByGatewayOrderId(gatewayOrderId: string): Promise<PaymentRecord | null>;
+    updateStatus(gatewayOrderId: string, status: PaymentStatus): Promise<void>;
 }

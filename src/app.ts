@@ -11,6 +11,8 @@ const app = express();
 app.use(helmet()); // security headers
 app.use(cors({ origin: env.corsOrigins }));
 app.use(morgan("tiny")); // request logs (method, URL, status, time)
+// Webhooks need the raw bytes, so this must come before express.json().
+app.use("/webhooks", express.raw({ type: "application/json", limit: "1mb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 

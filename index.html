@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Razorpay Test Checkout</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <h2>Razorpay Test Payment</h2>
+    <button id="pay-button">Pay ₹500</button>
+
+    <script>
+        document.getElementById("pay-button").onclick = async () => {
+            // 1. Ask our backend to create a Razorpay order
+            const response = await fetch("http://localhost:8000/payments/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    orderId: "ORD-TEST-101",
+                    customerId: "USER-101",
+                    amount: 50000,
+                    currency: "INR",
+                    gateway: "RAZORPAY"
+                })
+            });
+
+            const paymentOrder = await response.json();
+
+            // 2. Open Razorpay Checkout
+            const options = {
+                key: "rzp_test_UGbZ4j0UlWUDrD",
+                amount: paymentOrder.amount,
+                currency: paymentOrder.currency,
+                order_id: paymentOrder.gatewayOrderId,
+                name: "Payment Microservice",
+                description: "Test Payment",
+
+                handler: async function (result) {
+                    console.log("Payment successful callback:", result);
+
+                    // 3. Send payment details to our backend
+                    const verification = await fetch(
+                        "http://localhost:8000/payments/verify",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                gatewayOrderId: result.razorpay_order_id,
+                                paymentId: result.razorpay_payment_id,
+                                signature: result.razorpay_signature
+                            })
+                        }
+                    );
+
+                    console.log("Verification result:", await verification.json());
+                }
+            };
+
+            const checkout = new Razorpay(options);
+
+            checkout.on("payment.failed", function (response) {
+                console.error("Payment failed:", response.error);
+                alert("Payment failed. Check console.");
+            });
+
+            checkout.open();
+        };
+    </script>
+</body>
+</html>

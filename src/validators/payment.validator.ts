@@ -1,4 +1,4 @@
-import { Currency, PaymentGatewayType, PaymentMethod } from "../enums/payment.enum";
+import { Currency, PaymentGatewayType } from "../enums/payment.enum";
 import { isEnumValue, isNonEmptyString, isObject, isPositiveInteger } from "../utils/validation.utils";
 
 export class PaymentValidator {
@@ -26,10 +26,17 @@ export class PaymentValidator {
         if (!isEnumValue(PaymentGatewayType, body.gateway)) {
             errors.push(`gateway must be one of: ${Object.values(PaymentGatewayType).join(", ")}`);
         }
-        if (!isEnumValue(PaymentMethod, body.method)) {
-            errors.push(`method must be one of: ${Object.values(PaymentMethod).join(", ")}`);
-        }
 
         return errors;
+    }
+
+    static validateVerification(body: unknown): string[] {
+        if (!isObject(body)) {
+            return ["Request body must be a JSON object"];
+        }
+
+        return ["gatewayOrderId", "paymentId", "signature"]
+            .filter((field) => !isNonEmptyString(body[field]))
+            .map((field) => `${field} is required`);
     }
 }

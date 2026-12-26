@@ -8,11 +8,8 @@ export enum PaymentGatewayType {
     CASH = "CASH",
 }
 
-// How the customer pays
-export enum PaymentMethod {
-    UPI = "UPI",
-    CARD = "CARD",
-    NETBANKING = "NETBANKING",
-    WALLET = "WALLET",
-    CASH = "CASH",
+export enum PaymentStatus {
+    PENDING = "PENDING",
+    SUCCESS = "SUCCESS",
+    FAILED = "FAILED",
 }
